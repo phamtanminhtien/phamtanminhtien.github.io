@@ -1,0 +1,138 @@
+---
+// scriptgo: a TypeScript file goes in, a native binary comes out.
+const bits = Array.from({ length: 10 }, (_, i) =>
+  Array.from({ length: 8 }, (_, j) => ((i * 7 + j * 3) % 5 > 1 ? '1' : '0')).join(' '),
+);
+
+// A gear built around (0,0) so it is symmetric and spins on its own center.
+const teeth = 8;
+const rOuter = 22;
+const rInner = 16.5;
+const step = (Math.PI * 2) / teeth;
+const pt = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+const gear =
+  Array.from({ length: teeth }, (_, i) => {
+    const a = i * step - Math.PI / 2;
+    // Each tooth: rise on the root circle, flat top, fall back down.
+    return [
+      `${i ? 'L' : 'M'}${pt(rInner, a - step * 0.3)}`,
+      `L${pt(rOuter, a - step * 0.18)}`,
+      `L${pt(rOuter, a + step * 0.18)}`,
+      `L${pt(rInner, a + step * 0.3)}`,
+    ].join(' ');
+  }).join(' ') + ' Z';
+---
+
+<svg class="art" viewBox="0 0 360 200" role="img" aria-label="Diagram: app.ts compiles into a native binary">
+  <defs>
+    <clipPath id="bin-clip"><rect x="232" y="58" width="104" height="104" rx="6" /></clipPath>
+  </defs>
+
+  <g class="file">
+    <path d="M24 36h64l20 20v108H24z" />
+    <path class="fold" d="M88 36v20h20" />
+    <rect x="40" y="70" width="30" height="22" rx="5" class="ts" />
+    <text x="55" y="86" text-anchor="middle" class="ts-t">TS</text>
+    <rect x="40" y="104" width="52" height="6" rx="3" class="code" />
+    <rect x="40" y="118" width="38" height="6" rx="3" class="code" />
+    <rect x="40" y="132" width="46" height="6" rx="3" class="code" />
+    <text x="66" y="184" text-anchor="middle" class="cap">app.ts</text>
+  </g>
+
+  <g class="gear" transform="translate(167 100)">
+    <g class="spin">
+      <path d={gear} />
+      <circle r="7" class="hole" />
+    </g>
+  </g>
+  <path class="arrow" d="M120 100h18M196 100h22m-7-7 7 7-7 7" />
+
+  <g class="bin">
+    <rect x="226" y="36" width="116" height="132" rx="12" />
+    <g clip-path="url(#bin-clip)">
+      <g class="scroll">
+        {
+          [...bits, ...bits].map((row, i) => (
+            <text x="284" y={70 + i * 14} text-anchor="middle">
+              {row}
+            </text>
+          ))
+        }
+      </g>
+    </g>
+    <text x="284" y="184" text-anchor="middle" class="cap">./app</text>
+  </g>
+</svg>
+
+<style>
+  .art {
+    width: 100%;
+    height: auto;
+    font-family: var(--body);
+  }
+  .file path {
+    fill: var(--paper);
+    stroke: var(--line);
+    stroke-width: 1.5;
+  }
+  .file .fold {
+    fill: var(--leaf);
+  }
+  .ts {
+    fill: #3178c6;
+  }
+  .ts-t {
+    fill: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .code {
+    fill: var(--leaf);
+  }
+  .cap {
+    fill: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .gear path {
+    fill: var(--lantern);
+  }
+  .gear .hole {
+    fill: var(--paper);
+  }
+  .spin {
+    /* Rotate around the gear's own center, not the SVG's top-left corner. */
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spin 6s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .arrow {
+    fill: none;
+    stroke: var(--moss);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bin > rect {
+    fill: var(--grove);
+  }
+  .bin text:not(.cap) {
+    fill: var(--lantern);
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    opacity: 0.85;
+  }
+  .scroll {
+    animation: scroll 7s linear infinite;
+  }
+  @keyframes scroll {
+    to {
+      transform: translateY(-140px);
+    }
+  }
+</style>

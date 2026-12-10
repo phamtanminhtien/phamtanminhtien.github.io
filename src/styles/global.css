@@ -1,0 +1,147 @@
+/* Palette pulled from the avatar: a garden at night, strung with warm lights. */
+:root {
+  --mist: #e9f0e7;
+  --paper: #fbfdf8;
+  --leaf: #d5e3d1;
+  --ink: #10261c;
+  --ink-soft: #4c6355;
+  --grove: #17402d;
+  --moss: #3f7d55;
+  --lantern: #f6c344;
+  --lantern-glow: #ffdf7e;
+  --line: #c9d8c5;
+  --shadow: 16 38 28;
+
+  --display: 'Bricolage Grotesque Variable', 'Avenir Next', sans-serif;
+  --body: 'Instrument Sans Variable', system-ui, sans-serif;
+
+  --r-lg: 28px;
+  --r-md: 18px;
+  --r-sm: 10px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --mist: #0c2018;
+    --paper: #12291f;
+    --leaf: #1b3a2c;
+    --ink: #edf3e8;
+    --ink-soft: #a3b8a8;
+    --grove: #0a1a13;
+    --moss: #79c08f;
+    --line: #24463a;
+    --shadow: 0 0 0;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Keep anchor targets clear of the sticky nav. */
+[id] {
+  scroll-margin-top: 84px;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mist);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lantern);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.wrap {
+  width: min(1180px, 100% - 32px);
+  margin-inline: auto;
+}
+
+.icon {
+  display: inline-flex;
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+.icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Pills used for tags across the page */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--leaf);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  font-weight: 600;
+  font-size: 15.5px;
+  text-decoration: none;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn.solid {
+  background: var(--ink);
+  color: var(--mist);
+}
+.btn.ghost:hover {
+  background: var(--ink);
+  color: var(--mist);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
+}

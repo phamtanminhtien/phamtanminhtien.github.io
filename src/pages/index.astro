@@ -1,0 +1,869 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Icon from '../components/Icon.astro';
+import RouteArt from '../components/RouteArt.astro';
+import CompileArt from '../components/CompileArt.astro';
+import CloudArt from '../components/CloudArt.astro';
+import avatar from '../assets/avatar.png';
+import { brand } from '../lib/icons';
+import { profile, products, tools, cloud, moreProjects, stack } from '../data/profile';
+
+const brands = stack.map((slug) => ({ slug, ...brand(slug) }));
+const half = Math.ceil(brands.length / 2);
+const rows = [brands.slice(0, half), brands.slice(half)];
+const year = new Date().getFullYear();
+---
+
+<Base
+  title={`${profile.name} | Software engineer`}
+  description="Software engineer building live web products, AWS cloud systems and tools for AI agents."
+>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="me" href="#top">
+        <Image src={avatar} alt="" width={72} height={72} />
+        <span>{profile.shortName}</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#work">Work</a>
+        <a href="#stack">Stack</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a class="gh" href={profile.links.github} target="_blank" rel="noopener" aria-label="GitHub profile">
+        <Icon brand="github" />
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <Hero />
+
+    <!-- Live products -->
+    <section id="work" class="section wrap" aria-labelledby="products-title">
+      <div class="head">
+        <h2 id="products-title">Live products</h2>
+        <p>Websites I built that are live today.</p>
+      </div>
+
+      <div class="bento">
+        {
+          products.map((p, i) => (
+            <article id={p.id} class={`product p${i}`} style={`--tint:${p.tint}`}>
+              <a class="shot" href={p.url} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                <Image src={p.image} alt="" widths={[480, 760, 1100]} sizes="(max-width: 860px) 92vw, 640px" />
+              </a>
+              <div class="body">
+                <div class="title-row">
+                  <span class="badge">
+                    <Icon name={p.icon} />
+                  </span>
+                  <h3>{p.name}</h3>
+                </div>
+                <p>{p.blurb}</p>
+                <div class="foot">
+                  <ul class="tags">
+                    {p.tags.map((t) => (
+                      <li class="pill">{t}</li>
+                    ))}
+                  </ul>
+                  <a class="visit" href={p.url} target="_blank" rel="noopener">
+                    Visit {p.host}
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- AI agents & developer tools -->
+    <section class="section wrap" aria-labelledby="tools-title">
+      <div class="head">
+        <h2 id="tools-title">AI agents & developer tools</h2>
+        <p>Open-source tools for coding with AI agents.</p>
+      </div>
+
+      <div class="tools">
+        <article id={tools.grok.id} class="tool grok">
+          <div class="window">
+            <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>VS Code</span></div>
+            <img src={tools.grok.gif} alt="Demo: chatting with the Grok Build agent inside VS Code" width="1080" height="656" loading="lazy" decoding="async" />
+          </div>
+          <div class="body">
+            <div class="title-row">
+              <span class="badge vs"><Icon brand="vscode" /></span>
+              <h3>{tools.grok.name}</h3>
+            </div>
+            <p>{tools.grok.blurb}</p>
+            <div class="foot">
+              <ul class="tags">{tools.grok.tags.map((t) => <li class="pill">{t}</li>)}</ul>
+              <div class="links">
+                <a class="visit" href={tools.grok.store} target="_blank" rel="noopener"><Icon name="Download" />Install</a>
+                <a class="visit" href={tools.grok.repo} target="_blank" rel="noopener"><Icon brand="github" />Source</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        {
+          [
+            { t: tools.goroute, Art: RouteArt, icon: 'go' },
+            { t: tools.scriptgo, Art: CompileArt, icon: 'c' },
+          ].map(({ t, Art, icon }, i) => (
+            <article id={t.id} class="tool small">
+              <div class="art-box">
+                <Art />
+              </div>
+              <div class="body">
+                <div class="title-row">
+                  <span class="badge">
+                    <Icon brand={icon} />
+                  </span>
+                  <h3>{t.name}</h3>
+                </div>
+                <p>{t.blurb}</p>
+                <div class="foot">
+                  <ul class="tags">
+                    {t.tags.map((x) => (
+                      <li class="pill">{x}</li>
+                    ))}
+                  </ul>
+                  <a class="visit" href={t.repo} target="_blank" rel="noopener">
+                    <Icon brand="github" />
+                    Source
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Cloud -->
+    <section class="section wrap" aria-labelledby="cloud-title">
+      <article id={cloud.id} class="cloud">
+        <div class="cloud-copy">
+          <h2 id="cloud-title">Cloud, on AWS</h2>
+          <h3>{cloud.name}</h3>
+          <p>{cloud.blurb}</p>
+          <div class="foot">
+            <ul class="tags">{cloud.tags.map((t) => <li class="pill">{t}</li>)}</ul>
+            <a class="visit" href={cloud.repo} target="_blank" rel="noopener"><Icon brand="github" />Source</a>
+          </div>
+        </div>
+        <div class="cloud-art"><CloudArt /></div>
+      </article>
+
+      <div class="more">
+        <h3>More on GitHub</h3>
+        <ul>
+          {
+            moreProjects.map((m) => (
+              <li>
+                <a href={m.href} target="_blank" rel="noopener">
+                  <Icon brand="github" />
+                  <span class="m-name">{m.name}</span>
+                  <span class="m-note">{m.note}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- Stack -->
+    <section id="stack" class="section stack" aria-labelledby="stack-title">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="stack-title">What I work with</h2>
+        </div>
+      </div>
+      <div class="marquee" aria-label="Technologies">
+        {
+          rows.map((row, r) => (
+            <div class={`track ${r ? 'rev' : ''}`}>
+              {[0, 1].map((copy) => (
+                <ul aria-hidden={copy ? 'true' : undefined}>
+                  {row.map((b) => (
+                    <li style={`--brand:#${b.hex}`}>
+                      <span class="logo" set:html={b.svg} />
+                      {b.title}
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="wrap contact-wrap" aria-labelledby="contact-title">
+      <div class="contact">
+        <svg class="garland" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 6 Q250 70 500 20 T1000 10" />
+          {
+            Array.from({ length: 26 }, (_, i) => {
+              const x = (i + 0.5) * (1000 / 26);
+              const y = i < 13 ? 6 + Math.sin(((i + 0.5) / 13) * Math.PI) * 38 : 20 - Math.sin(((i - 12.5) / 13) * Math.PI) * 4;
+              return <circle cx={x} cy={y + 4} r="5" style={`--d:${(i % 7) * 0.3}s`} />;
+            })
+          }
+        </svg>
+        <h2 id="contact-title">Get in touch</h2>
+        <p>Email is the fastest way to reach me.</p>
+        <div class="mail">
+          <a class="mail-link" href={`mailto:${profile.links.email}`}>
+            <Icon name="Mail" />
+            {profile.links.email}
+          </a>
+          <button class="copy" type="button" data-copy={profile.links.email}>
+            <Icon name="Copy" class="i-copy" />
+            <Icon name="Check" class="i-done" />
+            <span class="copy-label">Copy</span>
+          </button>
+        </div>
+        <ul class="socials">
+          <li>
+            <a href={profile.links.github} target="_blank" rel="noopener"><Icon brand="github" />GitHub</a>
+          </li>
+          {
+            profile.links.linkedin && (
+              <li>
+                <a href={profile.links.linkedin} target="_blank" rel="noopener">
+                  <Icon brand="linkedin" />
+                  LinkedIn
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>© {year} {profile.name}</span>
+    <span>Built with Astro</span>
+  </footer>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+        btn.classList.add('done');
+        btn.querySelector('.copy-label')!.textContent = 'Copied';
+        setTimeout(() => {
+          btn.classList.remove('done');
+          btn.querySelector('.copy-label')!.textContent = 'Copy';
+        }, 1800);
+      } catch {
+        window.location.href = `mailto:${btn.dataset.copy}`;
+      }
+    });
+  });
+</script>
+
+<style>
+  /* Nav */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--mist) 78%, transparent);
+  }
+  .nav-in {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 68px;
+  }
+  .me {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  .me :global(img) {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--lantern);
+  }
+  .nav nav {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+  }
+  .nav nav a {
+    padding: 8px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 550;
+    font-size: 15px;
+    color: var(--ink-soft);
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .nav nav a:hover {
+    background: var(--leaf);
+    color: var(--ink);
+  }
+  .gh {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--mist);
+    font-size: 19px;
+  }
+
+  /* Section heads */
+  .section {
+    padding-block: 72px;
+  }
+  .head {
+    margin-bottom: 40px;
+    max-width: 640px;
+  }
+  .head h2,
+  .cloud h2,
+  .contact h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 720;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    font-size: clamp(40px, 6vw, 72px);
+  }
+  .head p {
+    margin: 14px 0 0;
+    color: var(--ink-soft);
+    font-size: 18px;
+  }
+
+  /* Shared card bits */
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 680;
+    font-size: 26px;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 12px;
+    background: var(--tint, var(--ink));
+    color: #fff;
+    font-size: 19px;
+  }
+  .badge.vs {
+    background: #007acc;
+  }
+  .body > p {
+    margin: 12px 0 20px;
+    color: var(--ink-soft);
+    max-width: 58ch;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: auto;
+  }
+  .tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .links {
+    display: flex;
+    gap: 18px;
+  }
+  .visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 650;
+    font-size: 15px;
+    text-decoration: none;
+    color: var(--ink);
+    border-bottom: 2px solid var(--lantern);
+    padding-bottom: 2px;
+    transition: gap 0.2s ease;
+  }
+  .visit:hover {
+    gap: 10px;
+  }
+
+  /* Products bento */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .product {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    scroll-margin-top: 90px;
+  }
+  .p0,
+  .p3 {
+    grid-column: span 7;
+  }
+  .p1,
+  .p2 {
+    grid-column: span 5;
+  }
+  .shot {
+    display: block;
+    padding: 18px 18px 0;
+    background: color-mix(in srgb, var(--tint) 14%, var(--paper));
+    overflow: hidden;
+  }
+  .shot :global(img) {
+    width: 100%;
+    aspect-ratio: 1200 / 630;
+    object-fit: cover;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -2px 0 1px rgb(var(--shadow) / 0.06), 0 20px 40px -20px rgb(var(--shadow) / 0.4);
+    transform-origin: 50% 100%;
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .product:hover .shot :global(img) {
+    transform: scale(1.03) translateY(-4px);
+  }
+  .product .body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 24px 26px 26px;
+  }
+
+  /* Tools */
+  .tools {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 20px;
+  }
+  .tool {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    scroll-margin-top: 90px;
+  }
+  .tool .body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 22px 26px 26px;
+  }
+  .grok {
+    grid-row: span 2;
+    background: var(--grove);
+    color: #edf3e8;
+    border-color: transparent;
+  }
+  .grok .body > p {
+    color: #b8cbbd;
+  }
+  .grok .pill {
+    background: rgb(255 255 255 / 0.1);
+    color: #d5e3d1;
+  }
+  .grok .visit {
+    color: #edf3e8;
+  }
+  .window {
+    margin: 22px 22px 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1e1e1e;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7);
+  }
+  .window-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #2b2b2b;
+    font-size: 12px;
+    color: #9a9a9a;
+  }
+  .window-bar i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+  .window-bar i:nth-child(2) {
+    background: #febc2e;
+  }
+  .window-bar i:nth-child(3) {
+    background: #28c840;
+  }
+  .window-bar span {
+    margin-left: 8px;
+  }
+  .window img {
+    width: 100%;
+    height: auto;
+  }
+  .art-box {
+    padding: 22px 26px 0;
+    background: linear-gradient(var(--leaf), transparent);
+  }
+  .small .badge {
+    background: var(--grove);
+    color: var(--lantern);
+    font-size: 22px;
+  }
+
+  /* Cloud */
+  .cloud {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 32px;
+    align-items: center;
+    padding: 44px;
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    scroll-margin-top: 90px;
+  }
+  .cloud h3 {
+    margin-top: 22px;
+  }
+  .cloud-copy > p {
+    margin: 12px 0 22px;
+    color: var(--ink-soft);
+  }
+
+  .more {
+    margin-top: 48px;
+  }
+  .more h3 {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .more ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+  .more a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 4px;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    transition: padding 0.2s ease;
+  }
+  .more a:hover {
+    padding-left: 10px;
+  }
+  .m-name {
+    font-weight: 650;
+  }
+  .m-note {
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+  .more :global(.m-go) {
+    margin-left: auto;
+    color: var(--moss);
+  }
+
+  /* Stack marquee */
+  .stack {
+    overflow: hidden;
+  }
+  .marquee {
+    display: grid;
+    gap: 14px;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .track {
+    display: flex;
+    width: max-content;
+    animation: slide 42s linear infinite;
+  }
+  .track.rev {
+    animation-direction: reverse;
+    animation-duration: 48s;
+  }
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+  @keyframes slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .track ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 14px 0 0;
+    display: flex;
+    gap: 14px;
+  }
+  .track li {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .logo {
+    display: inline-flex;
+    width: 26px;
+    height: 26px;
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+  .track li:hover .logo {
+    color: var(--brand);
+  }
+  .logo :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Contact */
+  .contact-wrap {
+    padding-block: 72px 48px;
+  }
+  .contact {
+    position: relative;
+    padding: 110px 56px 64px;
+    border-radius: 36px;
+    background: var(--grove);
+    color: #edf3e8;
+    overflow: hidden;
+  }
+  .contact::after {
+    content: '';
+    position: absolute;
+    right: -120px;
+    bottom: -160px;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(246 195 68 / 0.35), transparent);
+    pointer-events: none;
+  }
+  .garland {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 80px;
+  }
+  .garland path {
+    fill: none;
+    stroke: #79c08f;
+    stroke-opacity: 0.5;
+    stroke-width: 1.5;
+  }
+  .garland circle {
+    fill: var(--lantern);
+    filter: drop-shadow(0 0 6px var(--lantern-glow));
+    animation: twinkle 2.4s var(--d) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    from {
+      opacity: 0.3;
+    }
+  }
+  .contact h2 {
+    color: #edf3e8;
+  }
+  .contact > p {
+    margin: 18px 0 34px;
+    max-width: 50ch;
+    color: #b8cbbd;
+    font-size: 18px;
+  }
+  .mail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .mail-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--display);
+    font-weight: 650;
+    font-size: clamp(20px, 3.4vw, 36px);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    color: var(--lantern);
+    overflow-wrap: anywhere;
+  }
+  .mail-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1.5px solid rgb(255 255 255 / 0.25);
+    background: transparent;
+    color: #edf3e8;
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .copy:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .copy :global(.i-done) {
+    display: none;
+  }
+  .copy.done {
+    border-color: var(--lantern);
+    color: var(--lantern);
+  }
+  .copy.done :global(.i-copy) {
+    display: none;
+  }
+  .copy.done :global(.i-done) {
+    display: inline-flex;
+    animation: pop 0.35s ease;
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.4);
+    }
+  }
+  .socials {
+    list-style: none;
+    margin: 30px 0 0;
+    padding: 0;
+    display: flex;
+    gap: 12px;
+  }
+  .socials a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.2s;
+  }
+  .socials a:hover {
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-block: 8px 40px;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+
+  @media (max-width: 960px) {
+    .p0,
+    .p1,
+    .p2,
+    .p3 {
+      grid-column: span 12;
+    }
+    .tools {
+      grid-template-columns: 1fr;
+    }
+    .grok {
+      grid-row: auto;
+    }
+    .cloud {
+      grid-template-columns: 1fr;
+      padding: 28px;
+    }
+    .more ul {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .nav nav a {
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+    .me span {
+      display: none;
+    }
+    .section {
+      padding-block: 56px;
+    }
+    .product .body,
+    .tool .body {
+      padding: 20px;
+    }
+    .contact {
+      padding: 90px 24px 40px;
+      border-radius: 28px;
+    }
+    .m-note {
+      display: none;
+    }
+  }
+</style>
