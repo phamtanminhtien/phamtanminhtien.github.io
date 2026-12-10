@@ -115,10 +115,12 @@ export const tools = {
   },
   scriptgo: {
     id: 'scriptgo',
-    name: 'scriptgo',
-    blurb: 'Compiles TypeScript into a single native binary that behaves like Node.js. Built at Pilotworks.',
+    name: 'ScriptGo',
+    blurb:
+      "Ahead-of-time compiler that turns TypeScript into a single native binary with Node.js semantics, using Microsoft's TypeScript-Go as its frontend. Built at Pilotworks.",
     tags: ['C', 'Compiler'],
     repo: 'https://github.com/pilotworks/scriptgo',
+    site: 'https://scriptgo.pilotworks.dev/',
   },
 };
 
@@ -141,9 +143,20 @@ export const moreProjects = [
 
 // Brand slugs for src/lib/icons.ts `brand()`.
 export const stack = [
-  'typescript', 'go', 'c', 'nodedotjs', 'react', 'nextdotjs', 'nestjs', 'astro', 'tailwindcss',
+  'typescript', 'go', 'nodedotjs', 'react', 'nextdotjs', 'nestjs', 'astro', 'tailwindcss',
   'aws', 'docker', 'githubactions', 'postgresql', 'redis',
-  'anthropic', 'googlegemini', 'modelcontextprotocol', 'vscode', 'cursor',
+  'claude', 'codex', 'modelcontextprotocol', 'vscode',
+];
+
+// The same stack, grouped for the one-screen profile page.
+export const stackGroups: { title: string; icon: LucideName; slugs: string[] }[] = [
+  {
+    title: 'Languages & frameworks',
+    icon: 'Code',
+    slugs: ['typescript', 'go', 'nodedotjs', 'react', 'nextdotjs', 'nestjs', 'astro', 'tailwindcss'],
+  },
+  { title: 'Cloud & data', icon: 'Cloud', slugs: ['aws', 'docker', 'githubactions', 'postgresql', 'redis'] },
+  { title: 'AI agents', icon: 'Bot', slugs: ['claude', 'codex', 'modelcontextprotocol', 'vscode'] },
 ];
 
 // Lights hanging in the hero: each one jumps to a project on the page.
@@ -155,5 +168,5 @@ export const lights: { target: string; label: string; icon: LucideName }[] = [
   { target: 'cdv-face', label: 'CDV Face', icon: 'ScanFace' },
   { target: 'aws-hub', label: 'AWS Study Hub', icon: 'Cloud' },
   { target: 'ssc-agency', label: 'SSC Agency', icon: 'Megaphone' },
-  { target: 'scriptgo', label: 'scriptgo', icon: 'Binary' },
+  { target: 'scriptgo', label: 'ScriptGo', icon: 'Binary' },
 ];

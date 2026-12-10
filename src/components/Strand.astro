@@ -1,0 +1,218 @@
+---
+// A string of lights under the nav: one bulb per project, in page order.
+// Bulbs light up as you scroll past each project; the one in view glows brightest.
+import Icon from './Icon.astro';
+import type { LucideName } from '../lib/icons';
+
+interface Props {
+  items: { target: string; label: string; icon: LucideName }[];
+}
+
+const { items } = Astro.props;
+const n = items.length;
+// Bulbs hang on a shallow curve (same shape as the wire path below).
+const sag = (i: number) => {
+  const t = (i + 0.5) / n;
+  return 2 + 24 * t * (1 - t);
+};
+---
+
+<nav class="strand" aria-label="Projects on this page" data-strand>
+  <div class="wrap strand-in">
+    <svg class="wire" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 2 Q50 14 100 2" />
+    </svg>
+    <ol>
+      {
+        items.map((it, i) => (
+          <li style={`--y:${sag(i)}px`}>
+            <a href={`#${it.target}`} data-target={it.target} aria-label={it.label}>
+              <span class="bulb">
+                <Icon name={it.icon} />
+              </span>
+              <span class="tip">{it.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</nav>
+
+<script>
+  const strand = document.querySelector<HTMLElement>('[data-strand]');
+  const hero = document.querySelector('.hero');
+  if (strand && hero) {
+    const links = [...strand.querySelectorAll<HTMLAnchorElement>('a[data-target]')];
+    const targets = links.map((a) => document.getElementById(a.dataset.target!)).filter(Boolean) as HTMLElement[];
+
+    // Show the strand only once the hero (with its own lights) has scrolled away.
+    new IntersectionObserver(([e]) => strand.classList.toggle('show', !e.isIntersecting), {
+      rootMargin: '-80px 0px 0px 0px',
+    }).observe(hero);
+
+    // The project crossing the middle band of the screen is "current".
+    const update = (current: number) => {
+      links.forEach((a, i) => {
+        a.dataset.state = i < current ? 'lit' : i === current ? 'on' : '';
+        if (i === current) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) update(targets.indexOf(e.target as HTMLElement));
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    targets.forEach((t) => io.observe(t));
+  }
+</script>
+
+<style>
+  .strand {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 52px;
+    pointer-events: none;
+    /* Reads as a second row of the nav, so it never sits on top of page text. */
+    background: color-mix(in srgb, var(--mist) 95%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    opacity: 0;
+    translate: 0 -12px;
+    transition: opacity 0.35s ease, translate 0.35s ease;
+  }
+  .strand:global(.show) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .strand:global(.show) a {
+    pointer-events: auto;
+  }
+  .strand-in {
+    position: relative;
+    height: 100%;
+  }
+  .wire {
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: 24px;
+    overflow: visible;
+  }
+  .wire path {
+    fill: none;
+    stroke: var(--moss);
+    stroke-opacity: 0.45;
+    stroke-width: 1.4px;
+    vector-effect: non-scaling-stroke;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: space-around;
+  }
+  li {
+    position: relative;
+    translate: 0 var(--y);
+  }
+  a {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    text-decoration: none;
+    outline: none;
+  }
+  .bulb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--leaf);
+    color: var(--ink-soft);
+    font-size: 13px;
+    box-shadow: 0 0 0 1px var(--line);
+    transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease, transform 0.25s ease;
+  }
+  .bulb::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    width: 9px;
+    height: 6px;
+    border-radius: 2px 2px 1px 1px;
+    background: var(--grove);
+  }
+  a[data-state='lit'] .bulb {
+    background: color-mix(in srgb, var(--lantern) 55%, var(--paper));
+    color: var(--grove);
+    box-shadow: 0 0 0 1px rgb(246 195 68 / 0.5);
+  }
+  a[data-state='on'] .bulb {
+    background: radial-gradient(circle at 35% 30%, var(--lantern-glow), var(--lantern) 65%);
+    color: var(--grove);
+    box-shadow: 0 0 0 3px rgb(246 195 68 / 0.25), 0 0 18px 4px rgb(255 214 102 / 0.65);
+    transform: scale(1.12);
+  }
+  a:hover .bulb,
+  a:focus-visible .bulb {
+    transform: scale(1.18);
+  }
+  a:focus-visible .bulb {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .tip {
+    position: absolute;
+    top: 40px;
+    white-space: nowrap;
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: var(--mist);
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity 0.2s ease, translate 0.2s ease;
+    pointer-events: none;
+  }
+  /* Keep the end labels inside the page. */
+  li:first-child .tip {
+    left: -6px;
+  }
+  li:last-child .tip {
+    right: -6px;
+  }
+  @media (hover: hover) {
+    a:hover .tip {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  a:focus-visible .tip {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (max-width: 600px) {
+    .bulb {
+      width: 22px;
+      height: 22px;
+      font-size: 11px;
+    }
+  }
+</style>

@@ -20,7 +20,8 @@ const layout = [
 const fairy = Array.from({ length: 18 }, (_, i) => {
   const t = (i + 0.5) / 18;
   const x = t * 520;
-  const y = 18 + Math.sin(t * Math.PI) * 46;
+  // Same curve as the cable path (M0 14 Q260 110 520 14), nudged just below it.
+  const y = 14 + 192 * t * (1 - t) + 4;
   return { x, y, d: ((i * 37) % 23) / 10 };
 });
 ---
@@ -54,7 +55,7 @@ const fairy = Array.from({ length: 18 }, (_, i) => {
     <div class="stage">
       <svg class="cable" viewBox="0 0 520 90" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 14 Q260 110 520 14" />
-        {fairy.map((f) => <circle cx={f.x} cy={f.y} r="3.2" style={`--d:${f.d}s`} />)}
+        {fairy.map((f) => <line class="dot" x1={f.x} y1={f.y} x2={f.x} y2={f.y} style={`--d:${f.d}s`} />)}
       </svg>
 
       <div class="portrait">
@@ -208,8 +209,15 @@ const fairy = Array.from({ length: 18 }, (_, i) => {
     stroke-width: 1.6;
     opacity: 0.55;
   }
-  .cable circle {
-    fill: var(--lantern);
+  .cable path {
+    vector-effect: non-scaling-stroke;
+  }
+  /* Zero-length round-capped lines: stay perfect dots however the SVG stretches. */
+  .cable .dot {
+    stroke: var(--lantern);
+    stroke-width: 6.5px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
     filter: drop-shadow(0 0 5px var(--lantern-glow));
     animation: twinkle 2.6s var(--d) ease-in-out infinite alternate;
   }

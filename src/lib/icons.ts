@@ -25,6 +25,12 @@ const custom: Record<string, { title: string; hex: string; svg: string }> = {
     hex: '007ACC',
     svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.3 2.2 21 4v16l-3.7 1.8L8.6 13.9l-4.4 3.4L2.5 16.4V7.6l1.7-.9 4.4 3.4zm0 5.3L12.2 12l5.1 4.5z"/></svg>',
   },
+  // Codex has no mark in simple-icons: a plain terminal-prompt glyph stands in.
+  codex: {
+    title: 'Codex',
+    hex: '10A37F',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15h4.5"/></svg>',
+  },
 };
 
 export interface Brand {
